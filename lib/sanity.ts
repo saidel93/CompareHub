@@ -3,10 +3,11 @@ import imageUrlBuilder from '@sanity/image-url'
 import type { SanityImageSource } from '@sanity/image-url/lib/types/types'
 
 export const client = createClient({
-  projectId: 'os14dpq9', // Replace with your actual project ID
+  projectId: 'os14dpq9', // Your project ID
   dataset: 'production',
-  useCdn: true,
-  apiVersion: '2024-01-01', // Use a stable API version
+  useCdn: false, // Set to false for development to get fresh data
+  apiVersion: '2024-01-01',
+  token: process.env.NEXT_PUBLIC_SANITY_TOKEN, // Add this if you need authenticated requests
 })
 
 const builder = imageUrlBuilder(client)

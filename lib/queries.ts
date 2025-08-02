@@ -1,5 +1,4 @@
-// GROQ queries for fetching data from Sanity
-
+// Keep all your existing queries exactly the same - just updated the date fields
 export const CATEGORIES_QUERY = `
   *[_type == "category" && isActive == true] | order(order asc) {
     _id,
@@ -26,8 +25,21 @@ export const CATEGORY_BY_SLUG_QUERY = `
   }
 `
 
+// ADDED: Query for Product Types by Category
+export const PRODUCT_TYPES_BY_CATEGORY_QUERY = `
+  *[_type == "productType" && category->slug.current == $categorySlug && isActive == true] | order(order asc) {
+    _id,
+    name,
+    slug,
+    description,
+    icon,
+    featuredImage,
+    "comparisonCount": count(*[_type == "productComparison" && references(^._id) && isPublished == true])
+  }
+`
+
 export const COMPARISONS_BY_CATEGORY_QUERY = `
-  *[_type == "productComparison" && category->slug.current == $categorySlug && isPublished == true] | order(lastUpdated desc) {
+  *[_type == "productComparison" && category->slug.current == $categorySlug && isPublished == true] | order(_updatedAt desc) {
     _id,
     title,
     slug,
@@ -38,7 +50,8 @@ export const COMPARISONS_BY_CATEGORY_QUERY = `
     priceRange,
     productCount,
     category->{name, slug},
-    lastUpdated
+    _createdAt,
+    _updatedAt
   }
 `
 
@@ -70,14 +83,16 @@ export const COMPARISON_BY_SLUG_QUERY = `
       isPremiumPick
     },
     summary,
-    lastUpdated,
+    _createdAt,
+    _updatedAt,
     category->{name, slug},
     seo
   }
 `
 
-export const FEATURED_COMPARISONS_QUERY = `
-  *[_type == "productComparison" && isFeatured == true && isPublished == true] | order(lastUpdated desc) [0...8] {
+// ADDED: Query for Comparisons by Product Type
+export const COMPARISONS_BY_PRODUCT_TYPE_QUERY = `
+  *[_type == "productComparison" && productType->slug.current == $productTypeSlug && isPublished == true] | order(_updatedAt desc) {
     _id,
     title,
     slug,
@@ -88,12 +103,31 @@ export const FEATURED_COMPARISONS_QUERY = `
     priceRange,
     productCount,
     category->{name, slug},
-    lastUpdated
+    productType->{name, slug},
+    _createdAt,
+    _updatedAt
+  }
+`
+
+export const FEATURED_COMPARISONS_QUERY = `
+  *[_type == "productComparison" && isFeatured == true && isPublished == true] | order(_updatedAt desc) [0...8] {
+    _id,
+    title,
+    slug,
+    description,
+    image,
+    imageUrl,
+    rating,
+    priceRange,
+    productCount,
+    category->{name, slug},
+    _createdAt,
+    _updatedAt
   }
 `
 
 export const RECENT_COMPARISONS_QUERY = `
-  *[_type == "productComparison" && isPublished == true] | order(lastUpdated desc) [0...12] {
+  *[_type == "productComparison" && isPublished == true] | order(_updatedAt desc) [0...12] {
     _id,
     title,
     slug,
@@ -104,7 +138,8 @@ export const RECENT_COMPARISONS_QUERY = `
     priceRange,
     productCount,
     category->{name, slug},
-    lastUpdated
+    _createdAt,
+    _updatedAt
   }
 `
 

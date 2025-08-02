@@ -1,16 +1,16 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import "./globals.css"
-import Navbar from "@/components/Navbar"
+import type React from 'react'
+import type { Metadata } from 'next'
+import { Inter } from 'next/font/google'
+import './globals.css'
+import Navbar from '@/components/Navbar'
 
-const inter = Inter({ subsets: ["latin"] })
+const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: "CompareHub - Best Product Comparisons & Reviews 2024",
+  title: 'CompareHub - Best Product Comparisons & Reviews 2024',
   description:
-    "Compare the best products in tech, lifestyle, travel, and more. Find the perfect product with our detailed comparisons and Amazon affiliate recommendations.",
-    generator: 'v0.dev'
+    'Compare the best products in tech, lifestyle, travel, and more. Find the perfect product with our detailed comparisons and Amazon affiliate recommendations.',
+  generator: 'v0.dev',
 }
 
 export default function RootLayout({
