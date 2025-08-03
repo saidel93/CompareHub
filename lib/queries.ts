@@ -1,51 +1,57 @@
-// Keep all your existing queries exactly the same - just updated the date fields
-export const CATEGORIES_QUERY = `
+import { groq } from 'next-sanity'
+
+export const CATEGORIES_QUERY = groq`
   *[_type == "category" && isActive == true] | order(order asc) {
     _id,
     name,
     slug,
     description,
     icon,
-    featuredImage,
+    "featuredImage": featuredImage.asset->url, // Ensure URL is fetched
     color,
-    "productCount": count(*[_type == "productComparison" && references(^._id) && isPublished == true])
+    "productCount": count(*[_type == "productComparison" && references(^._id) && isPublished == true]),
+    _createdAt,
+    _updatedAt
   }
 `
 
-export const CATEGORY_BY_SLUG_QUERY = `
+export const CATEGORY_BY_SLUG_QUERY = groq`
   *[_type == "category" && slug.current == $slug && isActive == true][0] {
     _id,
     name,
     slug,
     description,
     icon,
-    featuredImage,
+    "featuredImage": featuredImage.asset->url, // Ensure URL is fetched
     color,
-    seo
+    seo,
+    _createdAt,
+    _updatedAt
   }
 `
 
 // ADDED: Query for Product Types by Category
-export const PRODUCT_TYPES_BY_CATEGORY_QUERY = `
+export const PRODUCT_TYPES_BY_CATEGORY_QUERY = groq`
   *[_type == "productType" && category->slug.current == $categorySlug && isActive == true] | order(order asc) {
     _id,
     name,
     slug,
     description,
     icon,
-    featuredImage,
-    "comparisonCount": count(*[_type == "productComparison" && references(^._id) && isPublished == true])
+    "featuredImage": featuredImage.asset->url, // Ensure URL is fetched
+    "comparisonCount": count(*[_type == "productComparison" && references(^._id) && isPublished == true]),
+    _createdAt,
+    _updatedAt
   }
 `
 
-export const COMPARISONS_BY_CATEGORY_QUERY = `
+export const COMPARISONS_BY_CATEGORY_QUERY = groq`
   *[_type == "productComparison" && category->slug.current == $categorySlug && isPublished == true] | order(_updatedAt desc) {
     _id,
     title,
     slug,
     description,
-    image,
-    imageUrl,
+    "imageUrl": image.asset->url, // Ensure URL is fetched
     rating,
     priceRange,
     productCount,
@@ -55,14 +61,13 @@ export const COMPARISONS_BY_CATEGORY_QUERY = `
   }
 `
 
-export const COMPARISON_BY_SLUG_QUERY = `
+export const COMPARISON_BY_SLUG_QUERY = groq`
   *[_type == "productComparison" && slug.current == $slug && isPublished == true][0] {
     _id,
     title,
     slug,
     description,
-    image,
-    imageUrl,
+    "imageUrl": image.asset->url, // Ensure URL is fetched
     rating,
     priceRange,
     productCount,
@@ -70,8 +75,7 @@ export const COMPARISON_BY_SLUG_QUERY = `
       _key,
       name,
       brand,
-      image,
-      imageUrl,
+      "imageUrl": image.asset->url, // Ensure URL is fetched
       price,
       rating,
       pros,
@@ -91,14 +95,13 @@ export const COMPARISON_BY_SLUG_QUERY = `
 `
 
 // ADDED: Query for Comparisons by Product Type
-export const COMPARISONS_BY_PRODUCT_TYPE_QUERY = `
+export const COMPARISONS_BY_PRODUCT_TYPE_QUERY = groq`
   *[_type == "productComparison" && productType->slug.current == $productTypeSlug && isPublished == true] | order(_updatedAt desc) {
     _id,
     title,
     slug,
     description,
-    image,
-    imageUrl,
+    "imageUrl": image.asset->url, // Ensure URL is fetched
     rating,
     priceRange,
     productCount,
@@ -109,14 +112,13 @@ export const COMPARISONS_BY_PRODUCT_TYPE_QUERY = `
   }
 `
 
-export const FEATURED_COMPARISONS_QUERY = `
+export const FEATURED_COMPARISONS_QUERY = groq`
   *[_type == "productComparison" && isFeatured == true && isPublished == true] | order(_updatedAt desc) [0...8] {
     _id,
     title,
     slug,
     description,
-    image,
-    imageUrl,
+    "imageUrl": image.asset->url, // Ensure URL is fetched
     rating,
     priceRange,
     productCount,
@@ -126,14 +128,13 @@ export const FEATURED_COMPARISONS_QUERY = `
   }
 `
 
-export const RECENT_COMPARISONS_QUERY = `
+export const RECENT_COMPARISONS_QUERY = groq`
   *[_type == "productComparison" && isPublished == true] | order(_updatedAt desc) [0...12] {
     _id,
     title,
     slug,
     description,
-    image,
-    imageUrl,
+    "imageUrl": image.asset->url, // Ensure URL is fetched
     rating,
     priceRange,
     productCount,
@@ -143,19 +144,19 @@ export const RECENT_COMPARISONS_QUERY = `
   }
 `
 
-export const SEO_SETTINGS_QUERY = `
+export const SEO_SETTINGS_QUERY = groq`
   *[_type == "seoSettings"][0] {
     siteName,
     siteUrl,
     defaultMetaTitle,
     defaultMetaDescription,
     defaultKeywords,
-    ogImage,
+    "ogImage": ogImage.asset->url, // Fetch URL directly to match SEOSettings type
     twitterHandle
   }
 `
 
-export const SITE_SETTINGS_QUERY = `
+export const SITE_SETTINGS_QUERY = groq`
   *[_type == "siteSettings"][0] {
     logo,
     primaryColor,
